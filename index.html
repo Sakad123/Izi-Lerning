@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="app_title">Izi Learning</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<style>
+    /* === 1. Глобальные Переменные и Стили === */
+:root {
+    --primary-color: #0a4d9e; /* Глубокий синий */
+    --secondary-color: #f0f2f5; /* Светло-серый фон */
+    --accent-color: #ffc107; /* Желтый акцент */
+    --text-color: #333;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --border-radius: 12px;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    scroll-behavior: smooth;
+}
+
+/* === Анимации Появления === */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* === 2. Стили Утилит === */
+.hidden {
+    display: none !important;
+}
+
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+}
+.btn-primary:hover {
+    background-color: #083b7a;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+.btn-block {
+    width: 100%;
+}
+.btn-danger {
+    background-color: var(--danger-color);
+    color: white;
+}
+.btn-danger:hover {
+    background-color: #b02a37;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 20px 0;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+input[type="text"], select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(10, 77, 158, 0.2);
+}
+
+/* === 3. Переключатель Языка === */
+#lang-switcher {
+    position: fixed;
+    top: 15px;
+    right: 20px;
+    z-index: 2000;
+}
+#lang-switcher select {
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: white;
+    transition: all 0.2s ease;
+}
+#lang-switcher select:hover {
+    box-shadow: var(--shadow);
+}
+
+/* === 4. Экран Регистрации (Welcome Screen) === */
+.welcome-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1500;
+    text-align: center;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.welcome-container.hiding {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.welcome-box {
+    background: white;
+    padding: 40px;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    max-width: 450px;
+    width: 90%;
+    animation: popIn 0.3s ease-out;
+}
+.welcome-box h1 {
+    color: var(--primary-color);
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+/* === 5. Основное Приложение (Навигация) === */
+
+/* Навигация на ПК */
+.main-header {
+    /* Переключено с 'display: none' на 'display: flex' в медиа-запросе для ПК */
+    display: none; 
+    background-color: white;
+    padding: 0 30px;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: var(--shadow);
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+.main-header .logo {
+    font-size: 1.8em;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+.main-header .nav-btn {
+    background: none;
+    border: none;
+    padding: 10px 15px;
+    margin-left: 10px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #555;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+.main-header .nav-btn.active,
+.main-header .nav-btn:hover {
+    color: var(--primary-color);
+    border-bottom: 3px solid var(--primary-color);
+}
+.main-header .nav-btn:active {
+    transform: scale(0.98);
+}
+
+/* Навигация на Телефоне (Taskbar) */
+#mobile-taskbar {
+    display: flex; 
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 65px;
+    background: white;
+    border-top: 1px solid #e0e0e0;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+    z-index: 1000;
+}
+#mobile-taskbar .nav-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    font-size: 12px;
+    color: #777;
+    border-top: 3px solid transparent;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+#mobile-taskbar .nav-btn i {
+    font-size: 18px;
+    margin-bottom: 2px;
+}
+#mobile-taskbar .nav-btn.active {
+    color: var(--primary-color);
+    border-top: 3px solid var(--primary-color);
+}
+#mobile-taskbar .nav-btn:active {
+    transform: scale(0.95);
+}
+
+/* Основной контент */
+main {
+    padding: 20px;
+    padding-bottom: 85px; 
+    max-width: 1000px; 
+    margin: 0 auto;
+}
+section {
+    background: white;
+    padding: 30px;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.4s ease-out;
+}
+section h2 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--secondary-color);
+    padding-bottom: 10px;
+}
+.level-info {
+    font-size: 0.9em;
+    color: #777;
+    margin-bottom: 10px;
+}
+
+/* === 6. Главный экран (Home Screen) === */
+#home-screen {
+    text-align: center; 
+}
+
+#home-hero {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #f7f9fc;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-hover);
+    animation: popIn 0.5s ease-out;
+}
+
+#home-logo-area {
+    margin-bottom: 25px;
+}
+
+#home-logo-area .main-title {
+    font-size: 3em;
+    color: var(--primary-color);
+    font-weight: 800;
+    margin: 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.slogan {
+    font-size: 1.4em;
+    color: #555;
+    margin-bottom: 30px;
+    font-style: italic;
+    animation: fadeIn 0.6s ease-out 0.2s backwards;
+}
+
+.user-info-text {
+    font-size: 1.1em;
+    margin-bottom: 10px;
+    color: var(--text-color);
+}
+
+#go-to-courses-btn {
+    margin-top: 30px;
+    font-size: 1.1em;
+    padding: 15px 30px;
+}
+
+/* === 7. Карточки Курсов === */
+.course-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+}
+.course-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: popIn 0.3s ease-out;
+    animation-fill-mode: backwards;
+}
+.course-card h3 {
+    margin-bottom: 10px;
+}
+.course-card .difficulty-indicator {
+    font-size: 1.5em;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+.course-card .status {
+    font-weight: 600;
+    margin-top: 15px;
+}
+.course-card.locked {
+    background-color: var(--secondary-color);
+    opacity: 0.7;
+}
+.course-card.completed {
+    border-left: 5px solid var(--success-color);
+}
+.course-card:not(.locked) {
+    cursor: pointer;
+}
+.course-card:not(.locked):hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+}
+.course-card .btn {
+    margin-top: 15px;
+}
+
+/* === 8. Экран Теста (Quiz) === */
+.quiz-stage {
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+}
+.question-text {
+    font-size: 1.8em;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+#stage1-answer {
+    font-size: 1.1em;
+    font-style: italic;
+    background: var(--secondary-color);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+/* Кнопки ответов */
+#options-container .option-button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 10px;
+    background-color: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+#options-container .option-button:hover {
+    border-color: var(--primary-color);
+    background-color: #f5f9ff;
+    transform: translateX(5px);
+}
+#options-container .option-button:active {
+    transform: scale(0.99) translateX(5px);
+}
+
+/* === 9. Экран Обратной Связи (Анимации) === */
+.feedback-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    transition: background-color 0.3s, opacity 0.3s, visibility 0.3s;
+    opacity: 0;
+    visibility: hidden;
+}
+.feedback-overlay:not(.hidden) {
+    opacity: 1;
+    visibility: visible;
+}
+.feedback-overlay.fail-bg {
+    background-color: rgba(220, 53, 69, 0.85); 
+    animation: shake 0.7s cubic-bezier(.36,.07,.19,.97) both;
+}
+.feedback-overlay.success-bg {
+    background-color: rgba(40, 167, 69, 0.85); 
+    animation: pop-grow 0.7s cubic-bezier(.25,.46,.45,.94) both;
+}
+
+.feedback-box {
+    background-color: white;
+    padding: 30px;
+    border-radius: var(--border-radius);
+    text-align: center;
+    box-shadow: 0 0 30px rgba(0,0,0,0.3);
+    max-width: 400px;
+    width: 90%;
+    transform: scale(0.8);
+    opacity: 0;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.feedback-overlay.show-box .feedback-box {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.feedback-box h3 {
+    margin-bottom: 15px;
+    font-size: 1.8em;
+}
+.feedback-box.success h3 { color: var(--success-color); }
+.feedback-box.fail h3 { color: var(--danger-color); }
+
+.feedback-box .btn {
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* === Анимации === */
+@keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+@keyframes pop-grow {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* === 10. Адаптивность (PC vs Mobile) === */
+@media (min-width: 769px) {
+    #mobile-taskbar {
+        display: none; 
+    }
+    .main-header {
+        display: flex; /* Активируем верхний хедер на ПК */
+    }
+    main {
+        max-width: 1200px; 
+        padding: 40px 60px;
+        padding-bottom: 40px; 
+    }
+    
+    /* PC Optimization for Home Screen */
+    #home-hero {
+        margin-top: 80px; 
+        max-width: 800px; 
+        padding: 50px 70px;
+        background: white; 
+    }
+}
+
+@media (max-width: 768px) {
+    .main-header {
+        display: none; 
+    }
+    main {
+        padding: 15px; 
+        padding-bottom: 80px; 
+    }
+    section {
+        padding: 20px;
+    }
+    .question-text {
+        font-size: 1.4em;
+    }
+    /* Mobile-specific Home Screen adjustment */
+    #home-hero {
+        margin: 20px auto;
+        padding: 20px;
+    }
+    #home-logo-area .main-title {
+        font-size: 2.5em;
+    }
+    .slogan {
+        font-size: 1.2em;
+    }
+}
+</style>
+<body>
+
+    <div id="welcome-screen" class="welcome-container">
+        <div class="welcome-box">
+            <h1>Izi Learning</h1>
+            <p data-i18n="welcome_intro"></p>
+            <hr>
+            
+            <div class="form-group">
+                <label for="username-input" data-i18n="username_label"></label>
+                <input type="text" id="username-input" placeholder="Введите ваше имя...">
+            </div>
+            
+            <div class="form-group">
+                <label for="class-select" data-i18n="class_select_label"></label>
+                <select id="class-select"></select>
+            </div>
+            
+            <button id="register-button" class="btn btn-primary btn-block" data-i18n="start_button"></button>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        
+        <header class="main-header">
+            <div class="logo">Izi Learning</div>
+            <nav>
+                <button class="nav-btn active" data-target="home-screen" data-i18n="nav_home"><i class="fas fa-home"></i></button>
+                <button class="nav-btn" data-target="courses-screen" data-i18n="nav_courses"><i class="fas fa-book"></i></button>
+                <button class="nav-btn" data-target="settings-screen" data-i18n="nav_settings"><i class="fas fa-cog"></i></button>
+            </nav>
+        </header>
+
+        <div id="lang-switcher">
+            <select id="lang-select">
+                <option value="ru">🇷🇺 RU</option>
+                <option value="en">🇺🇸 EN</option>
+                <option value="am">🇦🇲 AM</option>
+            </select>
+        </div>
+
+        <main id="main-content">
+            
+            <section id="home-screen" class="active">
+                <div id="home-hero">
+                    <div id="home-logo-area">
+                        <h1 class="main-title">Izi Learning</h1>
+                    </div>
+                    <p class="slogan" data-i18n="slogan_text"></p>
+                    <hr>
+                    
+                    <p class="user-info-text"><span data-i18n="home_welcome">Добро пожаловать,</span> <span id="home-username">Пользователь</span>!</p>
+                    <p class="user-info-text">
+                        <span data-i18n="home_info_1">Вы проходите курсы для</span>
+                        <span id="home-class">4</span>
+                        <span data-i18n="home_info_2">класса. Перейдите в раздел "Курсы", чтобы начать.</span>
+                    </p>
+                    
+                    <button id="go-to-courses-btn" class="btn btn-primary btn-block" data-i18n="go_to_courses"></button>
+                </div>
+            </section>
+            
+            <section id="courses-screen" class="hidden">
+                <h2 data-i18n="courses_title">Курсы</h2>
+                <p class="level-info" data-i18n="courses_level_info"></p>
+                <hr>
+                <div id="course-list" class="course-list">
+                    </div>
+            </section>
+
+            <section id="settings-screen" class="hidden">
+                <h2 data-i18n="settings_title">Настройки</h2>
+                
+                <div class="form-group">
+                    <label for="settings-class-select" data-i18n="class_select_label"></label>
+                    <select id="settings-class-select"></select>
+                </div>
+                
+                <button id="save-settings-btn" class="btn btn-primary" data-i18n="save_button"></button>
+                
+                <hr>
+                
+                <button id="reset-app-btn" class="btn btn-danger" data-i18n="reset_button"></button>
+            </section>
+
+            <section id="quiz-screen" class="hidden">
+                <h2 id="quiz-title">Название Курса</h2>
+
+                <div id="stage-1" class="quiz-stage">
+                    <p class="question-text" id="stage1-question"></p>
+                    <div id="stage1-answer"></div>
+                    <button id="stage1-continue" class="btn btn-primary btn-block" data-i18n="stage2_continue"></button>
+                </div>
+
+                <div id="stage-2" class="quiz-stage hidden">
+                    <p class="question-text" id="stage2-question"></p>
+                    <div id="options-container">
+                        </div>
+                </div>
+                
+                <div id="quiz-complete" class="quiz-stage hidden">
+                    <h3 data-i18n="course_complete_title">Курс завершен!</h3>
+                    <p data-i18n="course_complete_message">Поздравляем! Вы открыли следующий курс.</p>
+                    <button id="back-to-courses-btn" class="btn btn-primary btn-block" data-i18n="back_to_courses"></button>
+                </div>
+            </section>
+        </main>
+        
+        <nav id="mobile-taskbar">
+            <button class="nav-btn active" data-target="home-screen"><i class="fas fa-home"></i> <span data-i18n="nav_home"></span></button>
+            <button class="nav-btn" data-target="courses-screen"><i class="fas fa-book"></i> <span data-i18n="nav_courses"></span></button>
+            <button class="nav-btn" data-target="settings-screen"><i class="fas fa-cog"></i> <span data-i18n="nav_settings"></span></button>
+        </nav>
+
+        <div id="feedback-overlay" class="feedback-overlay hidden">
+            <div class="feedback-box">
+                <h3 id="feedback-message"></h3>
+                <p id="feedback-details"></p>
+                <button id="feedback-button" class="btn btn-block"></button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>// Используем 'DOMContentLoaded', чтобы наш JS запускался только после
+// полной загрузки HTML-структуры.
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- 1. Состояние Приложения (State) ---
+    let state = {
+        isRegistered: false,
+        username: '',
+        class: 5, // !!! Установлено: Класс по умолчанию 5
+        currentLang: 'ru', // !!! Установлено: Язык по умолчанию РУССКИЙ
+        courseProgress: {}, 
+    };
+
+    // --- 2. "База Данных" (Тексты, Курсы, Вопросы) ---
+
+    // Тексты (i18n)
+    const i18n = {
+        ru: {
+            app_title: "Izi Learning", 
+            welcome_intro: "Обучение информатике с 5 по 8 класс", 
+            username_label: "Ваше имя:",
+            class_select_label: "Выберите класс:",
+            start_button: "Начать",
+            nav_home: "Главная",
+            nav_courses: "Курсы",
+            nav_settings: "Настройки",
+            home_welcome: "Добро пожаловать,",
+            home_info_1: "Вы проходите курсы для",
+            home_info_2: "класса. Перейдите в раздел \"Курсы\", чтобы начать.",
+            courses_title: "Курсы",
+            courses_level_info: "🟢 Легко | 🟠 Нормально | 🔴 Сложно | 🔥 EXTRA",
+            settings_title: "Настройки",
+            save_button: "Сохранить",
+            reset_button: "Сбросить (Выход)",
+            class_name: "Класс",
+            lock_message: "Курс заблокирован! Пройдите предыдущий.",
+            status_locked: "Заблокировано",
+            status_unlocked: "Начать",
+            status_completed: "Пройдено",
+            stage2_continue: "Понятно, к тесту!",
+            feedback_success_msg: "Отлично!",
+            excellent_phrase: "Продолжай в том же духе!",
+            feedback_fail_msg: "Ошибка.",
+            feedback_fail_detail: "Правильный ответ:",
+            feedback_next: "Следующий",
+            feedback_again: "Снова",
+            course_complete_title: "Курс завершен!",
+            course_complete_message: "Поздравляем! Вы открыли следующий курс.",
+            back_to_courses: "К списку курсов",
+            slogan_text: "Открой мир кода: учись, играй, создавай!",
+            go_to_courses: "Перейти к курсам",
+        },
+        en: {
+            app_title: "Izi Learning",
+            welcome_intro: "Learning informatics from 5th to 8th grade",
+            username_label: "Your name:",
+            class_select_label: "Select class:",
+            start_button: "Start",
+            nav_home: "Home",
+            nav_courses: "Courses",
+            nav_settings: "Settings",
+            home_welcome: "Welcome,",
+            home_info_1: "You are taking courses for",
+            home_info_2: "grade. Go to the 'Courses' section to start.",
+            courses_title: "Courses",
+            courses_level_info: "🟢 Easy | 🟠 Normal | 🔴 Difficult | 🔥 EXTRA",
+            settings_title: "Settings",
+            save_button: "Save",
+            reset_button: "Reset (Logout)",
+            class_name: "Grade",
+            lock_message: "Course locked! Complete the previous one.",
+            status_locked: "Locked",
+            status_unlocked: "Start",
+            status_completed: "Completed",
+            stage2_continue: "Got it, to the test!",
+            feedback_success_msg: "Excellent!",
+            excellent_phrase: "Keep up the great work!",
+            feedback_fail_msg: "Incorrect.",
+            feedback_fail_detail: "Correct answer:",
+            feedback_next: "Next",
+            feedback_again: "Again",
+            course_complete_title: "Course Completed!",
+            course_complete_message: "Congratulations! You've unlocked the next course.",
+            back_to_courses: "Back to courses",
+            slogan_text: "Unlock the world of code: learn, play, create!",
+            go_to_courses: "Go to courses",
+        },
+        am: {
+            app_title: "Izi Learning",
+            welcome_intro: "Ինֆորմատիկայի ուսուցում 5-ից 8-րդ դասարաններ",
+            username_label: "Ձեր անունը:",
+            class_select_label: "Ընտրեք դասարանը:",
+            start_button: "Սկսել",
+            nav_home: "Գլխավոր",
+            nav_courses: "Դասընթացներ",
+            nav_settings: "Կարգավորումներ",
+            home_welcome: "Բարի գալուստ,",
+            home_info_1: "Դուք անցնում եք",
+            home_info_2: "-րդ դասարանի դասընթացներ: Անցեք «Դասընթացներ» բաժինը:",
+            courses_title: "Դասընթացներ",
+            courses_level_info: "🟢 Հեշտ | 🟠 Նորմալ | 🔴 Դժվար | 🔥 EXTRA",
+            settings_title: "Կարգավորումներ",
+            save_button: "Պահպանել",
+            reset_button: "Զրոյացնել (Ելք)",
+            class_name: "Դասարան",
+            lock_message: "Դասընթացը փակված է: Անցեք նախորդը:",
+            status_locked: "Փակված է",
+            status_unlocked: "Սկսել",
+            status_completed: "Անցած է",
+            stage2_continue: "Հասկանալի է, դեպի թեստ!",
+            feedback_success_msg: "Հրաշալի է:",
+            excellent_phrase: "Շարունակեք նույն ոգով:",
+            feedback_fail_msg: "Սխալ է:",
+            feedback_fail_detail: "Ճիշտ պատասխանը՝",
+            feedback_next: "Հաջորդը",
+            feedback_again: "Նորից",
+            course_complete_title: "Դասընթացն ավարտված է:",
+            course_complete_message: "Շնորհավորում ենք: Դուք բացեցիք հաջորդ դասընթացը:",
+            back_to_courses: "Վերադառնալ դասընթացներին",
+            slogan_text: "Բացահայտիր կոդի աշխարհը. սովորի՛ր, խաղա՛, ստեղծի՛ր:",
+            go_to_courses: "Անցնել դասընթացներին",
+        }
+    };
+
+    // Курсы (5-8 классы)
+    const coursesDB = {
+        '5': [ 
+            { id: 'c5_q1', difficulty: '🟢', title: { ru: "Циклы и Повторения", en: "Loops and Repetition", am: "Ցիկլեր և Կրկնություններ" } },
+            { id: 'c5_q2', difficulty: '🟠', title: { ru: "Работа с Текстом", en: "Working with Text", am: "Աշխատանք Տեքստի հետ" } },
+            { id: 'c5_q3', difficulty: '🟠', title: { ru: "Векторная Графика", en: "Vector Graphics", am: "Վեկտորային Գրաֆիկա" } },
+            { id: 'c5_q4', difficulty: '🔴', title: { ru: "Электронные Таблицы (Основы)", en: "Spreadsheets (Basics)", am: "Էլեկտրոնային Աղյուսակներ" } },
+            { id: 'c5_q5', difficulty: '🔥', title: { ru: "Защита Информации (Пароли)", en: "Information Security (Passwords)", am: "Տեղեկատվության Պաշտպանություն" } },
+        ],
+        '6': [ 
+            { id: 'c6_q1', difficulty: '🟢', title: { ru: "Системы Счисления", en: "Number Systems", am: "Համակարգերի Համարակալում" } },
+            { id: 'c6_q2', difficulty: '🟠', title: { ru: "Логические Операции", en: "Logical Operations", am: "Տրամաբանական Գործողություններ" } },
+            { id: 'c6_q3', difficulty: '🔴', title: { ru: "Основы Баз Данных", en: "Database Basics", am: "Տվյալների Բազայի Հիմունքներ" } },
+            { id: 'c6_q4', difficulty: '🔴', title: { ru: "Объектно-Ориентированный Подход", en: "Object-Oriented Approach", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում" } },
+            { id: 'c6_q5', difficulty: '🔥', title: { ru: "Презентации и Анимация", en: "Presentations and Animation", am: "Ներկայացումներ և Անիմացիա" } },
+        ],
+        '7': [ 
+            { id: 'c7_q1', difficulty: '🟢', title: { ru: "Моделирование и Системы", en: "Modeling and Systems", am: "Մոդելավորում և Համակարգեր" } },
+            { id: 'c7_q2', difficulty: '🟠', title: { ru: "Программирование (Scratch/Blockly)", en: "Programming (Scratch/Blockly)", am: "Ծրագրավորում (Scratch/Blockly)" } },
+            { id: 'c7_q3', difficulty: '🔴', title: { ru: "Графические Объекты", en: "Graphic Objects", am: "Գրաֆիկական Օբյեկտներ" } },
+            { id: 'c7_q4', difficulty: '🔴', title: { ru: "Web-Технологии (HTML/CSS)", en: "Web Technologies (HTML/CSS)", am: "Վեբ-Տեխնոլոգիաներ" } },
+            { id: 'c7_q5', difficulty: '🔥', title: { ru: "Робототехника (Введение)", en: "Robotics (Intro)", am: "Ռոբոտաշինություն (Ներածություն)" } },
+        ],
+        '8': [ 
+            { id: 'c8_q1', difficulty: '🟢', title: { ru: "Основы Языка Python", en: "Python Language Basics", am: "Python Լեզվի Հիմունքներ" } },
+            { id: 'c8_q2', difficulty: '🟠', title: { ru: "Структуры Данных", en: "Data Structures", am: "Տվյալների Կառուցվածքներ" } },
+            { id: 'c8_q3', difficulty: '🔴', title: { ru: "Криптография", en: "Cryptography", am: "Գաղտնագրություն" } },
+            { id: 'c8_q4', difficulty: '🔴', title: { ru: "Искусственный Интеллект", en: "Artificial Intelligence", am: "Արհեստական Ինտելեկտ" } },
+            { id: 'c8_q5', difficulty: '🔥', title: { ru: "Создание Мобильных Приложений", en: "Mobile App Development", am: "Բջջային Հավելվածների Ստեղծում" } },
+        ],
+    };
+
+    // --- СЕКЦИЯ ДЛЯ QUIZDB ---
+    // ПОЖАЛУЙСТА, СКОПИРУЙТЕ И ВСТАВЬТЕ ВСЕ СОДЕРЖИМОЕ ИЗ СЛЕДУЮЩЕГО СООБЩЕНИЯ
+    // В ЭТОТ ОБЪЕКТ const quizDB = { ... };
+    const quizDB = { 
+    // --- КЛАСС 5: 5 курсов x 5 вопросов = 25 вопросов ---
+
+    'c5_q1': [
+        {
+            stage1: {
+                question: { ru: "Циклы и Повторения. Информация для вопроса 1.", en: "Loops and Repetition. Information for Question 1.", am: "Ցիկլեր և Կրկնություններ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Циклы и Повторения (Пункт 1).", en: "The main definition for the topic Loops and Repetition (Point 1).", am: "Ցիկլեր և Կրկնություններ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Циклы и Повторения'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Loops and Repetition'. Choose the correct answer.", am: "Թեստային հարց 1 «Ցիկլեր և Կրկնություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Циклы и Повторения. Информация для вопроса 2.", en: "Loops and Repetition. Information for Question 2.", am: "Ցիկլեր և Կրկնություններ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Циклы и Повторения (Пункт 2).", en: "The main definition for the topic Loops and Repetition (Point 2).", am: "Ցիկլեր և Կրկնություններ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Циклы и Повторения'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Loops and Repetition'. Choose the correct answer.", am: "Թեստային հարց 2 «Ցիկլեր և Կրկնություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Циклы и Повторения. Информация для вопроса 3.", en: "Loops and Repetition. Information for Question 3.", am: "Ցիկլեր և Կրկնություններ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Циклы и Повторения (Пункт 3).", en: "The main definition for the topic Loops and Repetition (Point 3).", am: "Ցիկլեր և Կրկնություններ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Циклы и Повторения'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Loops and Repetition'. Choose the correct answer.", am: "Թեստային հարց 3 «Ցիկլեր և Կրկնություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Циклы и Повторения. Информация для вопроса 4.", en: "Loops and Repetition. Information for Question 4.", am: "Ցիկլեր և Կրկնություններ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Циклы и Повторения (Пункт 4).", en: "The main definition for the topic Loops and Repetition (Point 4).", am: "Ցիկլեր և Կրկնություններ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Циклы и Повторения'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Loops and Repetition'. Choose the correct answer.", am: "Թեստային հարց 4 «Ցիկլեր և Կրկնություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Циклы и Повторения. Информация для вопроса 5.", en: "Loops and Repetition. Information for Question 5.", am: "Ցիկլեր և Կրկնություններ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Циклы и Повторения (Пункт 5).", en: "The main definition for the topic Loops and Repetition (Point 5).", am: "Ցիկլեր և Կրկնություններ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Циклы и Повторения'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Loops and Repetition'. Choose the correct answer.", am: "Թեստային հարց 5 «Ցիկլեր և Կրկնություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c5_q2': [
+        {
+            stage1: {
+                question: { ru: "Работа с Текстом. Информация для вопроса 1.", en: "Working with Text. Information for Question 1.", am: "Աշխատանք Տեքստի հետ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Работа с Текстом (Пункт 1).", en: "The main definition for the topic Working with Text (Point 1).", am: "Աշխատանք Տեքստի հետ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Работа с Текстом'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Working with Text'. Choose the correct answer.", am: "Թեստային հարց 1 «Աշխատանք Տեքստի հետ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Работа с Текстом. Информация для вопроса 2.", en: "Working with Text. Information for Question 2.", am: "Աշխատանք Տեքստի հետ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Работа с Текстом (Пункт 2).", en: "The main definition for the topic Working with Text (Point 2).", am: "Աշխատանք Տեքստի հետ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Работа с Текстом'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Working with Text'. Choose the correct answer.", am: "Թեստային հարց 2 «Աշխատանք Տեքստի հետ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Работа с Текстом. Информация для вопроса 3.", en: "Working with Text. Information for Question 3.", am: "Աշխատանք Տեքստի հետ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Работа с Текстом (Пункт 3).", en: "The main definition for the topic Working with Text (Point 3).", am: "Աշխատանք Տեքստի հետ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Работа с Текстом'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Working with Text'. Choose the correct answer.", am: "Թեստային հարց 3 «Աշխատանք Տեքստի հետ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Работа с Текстом. Информация для вопроса 4.", en: "Working with Text. Information for Question 4.", am: "Աշխատանք Տեքստի հետ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Работа с Текстом (Пункт 4).", en: "The main definition for the topic Working with Text (Point 4).", am: "Աշխատանք Տեքստի հետ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Работа с Текстом'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Working with Text'. Choose the correct answer.", am: "Թեստային հարց 4 «Աշխատանք Տեքստի հետ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Работа с Текстом. Информация для вопроса 5.", en: "Working with Text. Information for Question 5.", am: "Աշխատանք Տեքստի հետ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Работа с Текстом (Пункт 5).", en: "The main definition for the topic Working with Text (Point 5).", am: "Աշխատանք Տեքստի հետ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Работа с Текстом'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Working with Text'. Choose the correct answer.", am: "Թեստային հարց 5 «Աշխատանք Տեքստի հետ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c5_q3': [
+        {
+            stage1: {
+                question: { ru: "Векторная Графика. Информация для вопроса 1.", en: "Vector Graphics. Information for Question 1.", am: "Վեկտորային Գրաֆիկա. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Векторная Графика (Пункт 1).", en: "The main definition for the topic Vector Graphics (Point 1).", am: "Վեկտորային Գրաֆիկա թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Векторная Графика'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Vector Graphics'. Choose the correct answer.", am: "Թեստային հարց 1 «Վեկտորային Գրաֆիկա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Векторная Графика. Информация для вопроса 2.", en: "Vector Graphics. Information for Question 2.", am: "Վեկտորային Գրաֆիկա. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Векторная Графика (Пункт 2).", en: "The main definition for the topic Vector Graphics (Point 2).", am: "Վեկտորային Գրաֆիկա թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Векторная Графика'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Vector Graphics'. Choose the correct answer.", am: "Թեստային հարց 2 «Վեկտորային Գրաֆիկա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Векторная Графика. Информация для вопроса 3.", en: "Vector Graphics. Information for Question 3.", am: "Վեկտորային Գրաֆիկա. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Векторная Графика (Пункт 3).", en: "The main definition for the topic Vector Graphics (Point 3).", am: "Վեկտորային Գրաֆիկա թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Векторная Графика'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Vector Graphics'. Choose the correct answer.", am: "Թեստային հարց 3 «Վեկտորային Գրաֆիկա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Векторная Графика. Информация для вопроса 4.", en: "Vector Graphics. Information for Question 4.", am: "Վեկտորային Գրաֆիկա. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Векторная Графика (Пункт 4).", en: "The main definition for the topic Vector Graphics (Point 4).", am: "Վեկտորային Գրաֆիկա թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Векторная Графика'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Vector Graphics'. Choose the correct answer.", am: "Թեստային հարց 4 «Վեկտորային Գրաֆիկա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Векторная Графика. Информация для вопроса 5.", en: "Vector Graphics. Information for Question 5.", am: "Վեկտորային Գրաֆիկա. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Векторная Графика (Пункт 5).", en: "The main definition for the topic Vector Graphics (Point 5).", am: "Վեկտորային Գրաֆիկա թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Векторная Графика'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Vector Graphics'. Choose the correct answer.", am: "Թեստային հարց 5 «Վեկտորային Գրաֆիկա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c5_q4': [
+        {
+            stage1: {
+                question: { ru: "Электронные Таблицы (Основы). Информация для вопроса 1.", en: "Spreadsheets (Basics). Information for Question 1.", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ). Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Электронные Таблицы (Основы) (Пункт 1).", en: "The main definition for the topic Spreadsheets (Basics) (Point 1).", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ) թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Электронные Таблицы (Основы)'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Spreadsheets (Basics)'. Choose the correct answer.", am: "Թեստային հարց 1 «Էլեկտրոնային Աղյուսակներ (Հիմունքներ)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Электронные Таблицы (Основы). Информация для вопроса 2.", en: "Spreadsheets (Basics). Information for Question 2.", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ). Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Электронные Таблицы (Основы) (Пункт 2).", en: "The main definition for the topic Spreadsheets (Basics) (Point 2).", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ) թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Электронные Таблицы (Основы)'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Spreadsheets (Basics)'. Choose the correct answer.", am: "Թեստային հարց 2 «Էլեկտրոնային Աղյուսակներ (Հիմունքներ)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Электронные Таблицы (Основы). Информация для вопроса 3.", en: "Spreadsheets (Basics). Information for Question 3.", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ). Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Электронные Таблицы (Основы) (Пункт 3).", en: "The main definition for the topic Spreadsheets (Basics) (Point 3).", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ) թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Электронные Таблицы (Основы)'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Spreadsheets (Basics)'. Choose the correct answer.", am: "Թեստային հարց 3 «Էլեկտրոնային Աղյուսակներ (Հիմունքներ)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Электронные Таблицы (Основы). Информация для вопроса 4.", en: "Spreadsheets (Basics). Information for Question 4.", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ). Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Электронные Таблицы (Основы) (Пункт 4).", en: "The main definition for the topic Spreadsheets (Basics) (Point 4).", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ) թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Электронные Таблицы (Основы)'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Spreadsheets (Basics)'. Choose the correct answer.", am: "Թեստային հարց 4 «Էլեկտրոնային Աղյուսակներ (Հիմունքներ)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Электронные Таблицы (Основы). Информация для вопроса 5.", en: "Spreadsheets (Basics). Information for Question 5.", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ). Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Электронные Таблицы (Основы) (Пункт 5).", en: "The main definition for the topic Spreadsheets (Basics) (Point 5).", am: "Էլեկտրոնային Աղյուսակներ (Հիմունքներ) թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Электронные Таблицы (Основы)'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Spreadsheets (Basics)'. Choose the correct answer.", am: "Թեստային հարց 5 «Էլեկտրոնային Աղյուսակներ (Հիմունքներ)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c5_q5': [
+        {
+            stage1: {
+                question: { ru: "Защита Информации (Пароли). Информация для вопроса 1.", en: "Information Security (Passwords). Information for Question 1.", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր). Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Защита Информации (Пароли) (Пункт 1).", en: "The main definition for the topic Information Security (Passwords) (Point 1).", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր) թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Защита Информации (Пароли)'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Information Security (Passwords)'. Choose the correct answer.", am: "Թեստային հարց 1 «Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Защита Информации (Пароли). Информация для вопроса 2.", en: "Information Security (Passwords). Information for Question 2.", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր). Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Защита Информации (Пароли) (Пункт 2).", en: "The main definition for the topic Information Security (Passwords) (Point 2).", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր) թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Защита Информации (Пароли)'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Information Security (Passwords)'. Choose the correct answer.", am: "Թեստային հարց 2 «Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Защита Информации (Пароли). Информация для вопроса 3.", en: "Information Security (Passwords). Information for Question 3.", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր). Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Защита Информации (Пароли) (Пункт 3).", en: "The main definition for the topic Information Security (Passwords) (Point 3).", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր) թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Защита Информации (Пароли)'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Information Security (Passwords)'. Choose the correct answer.", am: "Թեստային հարց 3 «Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Защита Информации (Пароли). Информация для вопроса 4.", en: "Information Security (Passwords). Information for Question 4.", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր). Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Защита Информации (Пароли) (Пункт 4).", en: "The main definition for the topic Information Security (Passwords) (Point 4).", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր) թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Защита Информации (Пароли)'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Information Security (Passwords)'. Choose the correct answer.", am: "Թեստային հարց 4 «Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Защита Информации (Пароли). Информация для вопроса 5.", en: "Information Security (Passwords). Information for Question 5.", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր). Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Защита Информации (Пароли) (Пункт 5).", en: "The main definition for the topic Information Security (Passwords) (Point 5).", am: "Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր) թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Защита Информации (Пароли)'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Information Security (Passwords)'. Choose the correct answer.", am: "Թեստային հարց 5 «Տեղեկատվության Պաշտպանություն (Գաղտնաբառեր)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+
+    // --- КЛАСС 6: 5 курсов x 5 вопросов = 25 вопросов ---
+
+    'c6_q1': [
+        {
+            stage1: {
+                question: { ru: "Системы Счисления. Информация для вопроса 1.", en: "Number Systems. Information for Question 1.", am: "Համակարգերի Համարակալում. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Системы Счисления (Пункт 1).", en: "The main definition for the topic Number Systems (Point 1).", am: "Համակարգերի Համարակալում թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Системы Счисления'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Number Systems'. Choose the correct answer.", am: "Թեստային հարց 1 «Համակարգերի Համարակալում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Системы Счисления. Информация для вопроса 2.", en: "Number Systems. Information for Question 2.", am: "Համակարգերի Համարակալում. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Системы Счисления (Пункт 2).", en: "The main definition for the topic Number Systems (Point 2).", am: "Համակարգերի Համարակալում թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Системы Счисления'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Number Systems'. Choose the correct answer.", am: "Թեստային հարց 2 «Համակարգերի Համարակալում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Системы Счисления. Информация для вопроса 3.", en: "Number Systems. Information for Question 3.", am: "Համակարգերի Համարակալում. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Системы Счисления (Пункт 3).", en: "The main definition for the topic Number Systems (Point 3).", am: "Համակարգերի Համարակալում թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Системы Счисления'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Number Systems'. Choose the correct answer.", am: "Թեստային հարց 3 «Համակարգերի Համարակալում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Системы Счисления. Информация для вопроса 4.", en: "Number Systems. Information for Question 4.", am: "Համակարգերի Համարակալում. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Системы Счисления (Пункт 4).", en: "The main definition for the topic Number Systems (Point 4).", am: "Համակարգերի Համարակալում թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Системы Счисления'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Number Systems'. Choose the correct answer.", am: "Թեստային հարց 4 «Համակարգերի Համարակալում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Системы Счисления. Информация для вопроса 5.", en: "Number Systems. Information for Question 5.", am: "Համակարգերի Համարակալում. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Системы Счисления (Пункт 5).", en: "The main definition for the topic Number Systems (Point 5).", am: "Համակարգերի Համարակալում թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Системы Счисления'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Number Systems'. Choose the correct answer.", am: "Թեստային հարց 5 «Համակարգերի Համարակալում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c6_q2': [
+        {
+            stage1: {
+                question: { ru: "Логические Операции. Информация для вопроса 1.", en: "Logical Operations. Information for Question 1.", am: "Տրամաբանական Գործողություններ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Логические Операции (Пункт 1).", en: "The main definition for the topic Logical Operations (Point 1).", am: "Տրամաբանական Գործողություններ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Логические Операции'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Logical Operations'. Choose the correct answer.", am: "Թեստային հարց 1 «Տրամաբանական Գործողություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Логические Операции. Информация для вопроса 2.", en: "Logical Operations. Information for Question 2.", am: "Տրամաբանական Գործողություններ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Логические Операции (Пункт 2).", en: "The main definition for the topic Logical Operations (Point 2).", am: "Տրամաբանական Գործողություններ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Логические Операции'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Logical Operations'. Choose the correct answer.", am: "Թեստային հարց 2 «Տրամաբանական Գործողություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Логические Операции. Информация для вопроса 3.", en: "Logical Operations. Information for Question 3.", am: "Տրամաբանական Գործողություններ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Логические Операции (Пункт 3).", en: "The main definition for the topic Logical Operations (Point 3).", am: "Տրամաբանական Գործողություններ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Логические Операции'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Logical Operations'. Choose the correct answer.", am: "Թեստային հարց 3 «Տրամաբանական Գործողություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Логические Операции. Информация для вопроса 4.", en: "Logical Operations. Information for Question 4.", am: "Տրամաբանական Գործողություններ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Логические Операции (Пункт 4).", en: "The main definition for the topic Logical Operations (Point 4).", am: "Տրամաբանական Գործողություններ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Логические Операции'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Logical Operations'. Choose the correct answer.", am: "Թեստային հարց 4 «Տրամաբանական Գործողություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Логические Операции. Информация для вопроса 5.", en: "Logical Operations. Information for Question 5.", am: "Տրամաբանական Գործողություններ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Логические Операции (Пункт 5).", en: "The main definition for the topic Logical Operations (Point 5).", am: "Տրամաբանական Գործողություններ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Логические Операции'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Logical Operations'. Choose the correct answer.", am: "Թեստային հարց 5 «Տրամաբանական Գործողություններ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c6_q3': [
+        {
+            stage1: {
+                question: { ru: "Основы Баз Данных. Информация для вопроса 1.", en: "Database Basics. Information for Question 1.", am: "Տվյալների Բազայի Հիմունքներ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Баз Данных (Пункт 1).", en: "The main definition for the topic Database Basics (Point 1).", am: "Տվյալների Բազայի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Основы Баз Данных'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Database Basics'. Choose the correct answer.", am: "Թեստային հարց 1 «Տվյալների Բազայի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Баз Данных. Информация для вопроса 2.", en: "Database Basics. Information for Question 2.", am: "Տվյալների Բազայի Հիմունքներ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Баз Данных (Пункт 2).", en: "The main definition for the topic Database Basics (Point 2).", am: "Տվյալների Բազայի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Основы Баз Данных'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Database Basics'. Choose the correct answer.", am: "Թեստային հարց 2 «Տվյալների Բազայի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Баз Данных. Информация для вопроса 3.", en: "Database Basics. Information for Question 3.", am: "Տվյալների Բազայի Հիմունքներ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Баз Данных (Пункт 3).", en: "The main definition for the topic Database Basics (Point 3).", am: "Տվյալների Բազայի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Основы Баз Данных'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Database Basics'. Choose the correct answer.", am: "Թեստային հարց 3 «Տվյալների Բազայի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Баз Данных. Информация для вопроса 4.", en: "Database Basics. Information for Question 4.", am: "Տվյալների Բազայի Հիմունքներ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Баз Данных (Пункт 4).", en: "The main definition for the topic Database Basics (Point 4).", am: "Տվյալների Բազայի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Основы Баз Данных'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Database Basics'. Choose the correct answer.", am: "Թեստային հարց 4 «Տվյալների Բազայի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Баз Данных. Информация для вопроса 5.", en: "Database Basics. Information for Question 5.", am: "Տվյալների Բազայի Հիմունքներ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Баз Данных (Пункт 5).", en: "The main definition for the topic Database Basics (Point 5).", am: "Տվյալների Բազայի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Основы Баз Данных'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Database Basics'. Choose the correct answer.", am: "Թեստային հարց 5 «Տվյալների Բազայի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c6_q4': [
+        {
+            stage1: {
+                question: { ru: "Объектно-Ориентированный Подход. Информация для вопроса 1.", en: "Object-Oriented Approach. Information for Question 1.", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Объектно-Ориентированный Подход (Пункт 1).", en: "The main definition for the topic Object-Oriented Approach (Point 1).", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Объектно-Ориентированный Подход'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Object-Oriented Approach'. Choose the correct answer.", am: "Թեստային հարց 1 «Օբյեկտիվ-Կողմնորոշված Մոտեցում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Объектно-Ориентированный Подход. Информация для вопроса 2.", en: "Object-Oriented Approach. Information for Question 2.", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Объектно-Ориентированный Подход (Пункт 2).", en: "The main definition for the topic Object-Oriented Approach (Point 2).", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Объектно-Ориентированный Подход'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Object-Oriented Approach'. Choose the correct answer.", am: "Թեստային հարց 2 «Օբյեկտիվ-Կողմնորոշված Մոտեցում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Объектно-Ориентированный Подход. Информация для вопроса 3.", en: "Object-Oriented Approach. Information for Question 3.", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Объектно-Ориентированный Подход (Пункт 3).", en: "The main definition for the topic Object-Oriented Approach (Point 3).", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Объектно-Ориентированный Подход'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Object-Oriented Approach'. Choose the correct answer.", am: "Թեստային հարց 3 «Օբյեկտիվ-Կողմնորոշված Մոտեցում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Объектно-Ориентированный Подход. Информация для вопроса 4.", en: "Object-Oriented Approach. Information for Question 4.", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Объектно-Ориентированный Подход (Пункт 4).", en: "The main definition for the topic Object-Oriented Approach (Point 4).", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Объектно-Ориентированный Подход'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Object-Oriented Approach'. Choose the correct answer.", am: "Թեստային հարց 4 «Օբյեկտիվ-Կողմնորոշված Մոտեցում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Объектно-Ориентированный Подход. Информация для вопроса 5.", en: "Object-Oriented Approach. Information for Question 5.", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Объектно-Ориентированный Подход (Пункт 5).", en: "The main definition for the topic Object-Oriented Approach (Point 5).", am: "Օբյեկտիվ-Կողմնորոշված Մոտեցում թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Объектно-Ориентированный Подход'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Object-Oriented Approach'. Choose the correct answer.", am: "Թեստային հարց 5 «Օբյեկտիվ-Կողմնորոշված Մոտեցում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c6_q5': [
+        {
+            stage1: {
+                question: { ru: "Презентации и Анимация. Информация для вопроса 1.", en: "Presentations and Animation. Information for Question 1.", am: "Ներկայացումներ և Անիմացիա. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Презентации и Анимация (Пункт 1).", en: "The main definition for the topic Presentations and Animation (Point 1).", am: "Ներկայացումներ և Անիմացիա թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Презентации и Анимация'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Presentations and Animation'. Choose the correct answer.", am: "Թեստային հարց 1 «Ներկայացումներ և Անիմացիա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Презентации и Анимация. Информация для вопроса 2.", en: "Presentations and Animation. Information for Question 2.", am: "Ներկայացումներ և Անիմացիա. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Презентации и Анимация (Пункт 2).", en: "The main definition for the topic Presentations and Animation (Point 2).", am: "Ներկայացումներ և Անիմացիա թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Презентации и Анимация'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Presentations and Animation'. Choose the correct answer.", am: "Թեստային հարց 2 «Ներկայացումներ և Անիմացիա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Презентации и Анимация. Информация для вопроса 3.", en: "Presentations and Animation. Information for Question 3.", am: "Ներկայացումներ և Անիմացիա. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Презентации и Анимация (Пункт 3).", en: "The main definition for the topic Presentations and Animation (Point 3).", am: "Ներկայացումներ և Անիմացիա թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Презентации и Анимация'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Presentations and Animation'. Choose the correct answer.", am: "Թեստային հարց 3 «Ներկայացումներ և Անիմացիա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Презентации и Анимация. Информация для вопроса 4.", en: "Presentations and Animation. Information for Question 4.", am: "Ներկայացումներ և Անիմացիա. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Презентации и Анимация (Пункт 4).", en: "The main definition for the topic Presentations and Animation (Point 4).", am: "Ներկայացումներ և Անիմացիա թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Презентации и Анимация'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Presentations and Animation'. Choose the correct answer.", am: "Թեստային հարց 4 «Ներկայացումներ և Անիմացիա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Презентации и Анимация. Информация для вопроса 5.", en: "Presentations and Animation. Information for Question 5.", am: "Ներկայացումներ և Անիմացիա. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Презентации и Анимация (Пункт 5).", en: "The main definition for the topic Presentations and Animation (Point 5).", am: "Ներկայացումներ և Անիմացիա թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Презентации и Анимация'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Presentations and Animation'. Choose the correct answer.", am: "Թեստային հարց 5 «Ներկայացումներ և Անիմացիա» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+
+    // --- КЛАСС 7: 5 курсов x 5 вопросов = 25 вопросов ---
+
+    'c7_q1': [
+        {
+            stage1: {
+                question: { ru: "Моделирование и Системы. Информация для вопроса 1.", en: "Modeling and Systems. Information for Question 1.", am: "Մոդելավորում և Համակարգեր. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Моделирование и Системы (Пункт 1).", en: "The main definition for the topic Modeling and Systems (Point 1).", am: "Մոդելավորում և Համակարգեր թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Моделирование и Системы'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Modeling and Systems'. Choose the correct answer.", am: "Թեստային հարց 1 «Մոդելավորում և Համակարգեր» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Моделирование и Системы. Информация для вопроса 2.", en: "Modeling and Systems. Information for Question 2.", am: "Մոդելավորում և Համակարգեր. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Моделирование и Системы (Пункт 2).", en: "The main definition for the topic Modeling and Systems (Point 2).", am: "Մոդելավորում և Համակարգեր թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Моделирование и Системы'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Modeling and Systems'. Choose the correct answer.", am: "Թեստային հարց 2 «Մոդելավորում և Համակարգեր» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Моделирование и Системы. Информация для вопроса 3.", en: "Modeling and Systems. Information for Question 3.", am: "Մոդելավորում և Համակարգեր. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Моделирование и Системы (Пункт 3).", en: "The main definition for the topic Modeling and Systems (Point 3).", am: "Մոդելավորում և Համակարգեր թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Моделирование и Системы'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Modeling and Systems'. Choose the correct answer.", am: "Թեստային հարց 3 «Մոդելավորում և Համակարգեր» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Моделирование и Системы. Информация для вопроса 4.", en: "Modeling and Systems. Information for Question 4.", am: "Մոդելավորում և Համակարգեր. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Моделирование и Системы (Пункт 4).", en: "The main definition for the topic Modeling and Systems (Point 4).", am: "Մոդելավորում և Համակարգեր թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Моделирование и Системы'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Modeling and Systems'. Choose the correct answer.", am: "Թեստային հարց 4 «Մոդելավորում և Համակարգեր» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Моделирование и Системы. Информация для вопроса 5.", en: "Modeling and Systems. Information for Question 5.", am: "Մոդելավորում և Համակարգեր. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Моделирование и Системы (Пункт 5).", en: "The main definition for the topic Modeling and Systems (Point 5).", am: "Մոդելավորում և Համակարգեր թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Моделирование и Системы'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Modeling and Systems'. Choose the correct answer.", am: "Թեստային հարց 5 «Մոդելավորում և Համակարգեր» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c7_q2': [
+        {
+            stage1: {
+                question: { ru: "Программирование (Scratch/Blockly). Информация для вопроса 1.", en: "Programming (Scratch/Blockly). Information for Question 1.", am: "Ծրագրավորում (Scratch/Blockly). Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Программирование (Scratch/Blockly) (Пункт 1).", en: "The main definition for the topic Programming (Scratch/Blockly) (Point 1).", am: "Ծրագրավորում (Scratch/Blockly) թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Программирование (Scratch/Blockly)'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Programming (Scratch/Blockly)'. Choose the correct answer.", am: "Թեստային հարց 1 «Ծրագրավորում (Scratch/Blockly)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Программирование (Scratch/Blockly). Информация для вопроса 2.", en: "Programming (Scratch/Blockly). Information for Question 2.", am: "Ծրագրավորում (Scratch/Blockly). Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Программирование (Scratch/Blockly) (Пункт 2).", en: "The main definition for the topic Programming (Scratch/Blockly) (Point 2).", am: "Ծրագրավորում (Scratch/Blockly) թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Программирование (Scratch/Blockly)'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Programming (Scratch/Blockly)'. Choose the correct answer.", am: "Թեստային հարց 2 «Ծրագրավորում (Scratch/Blockly)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Программирование (Scratch/Blockly). Информация для вопроса 3.", en: "Programming (Scratch/Blockly). Information for Question 3.", am: "Ծրագրավորում (Scratch/Blockly). Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Программирование (Scratch/Blockly) (Пункт 3).", en: "The main definition for the topic Programming (Scratch/Blockly) (Point 3).", am: "Ծրագրավորում (Scratch/Blockly) թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Программирование (Scratch/Blockly)'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Programming (Scratch/Blockly)'. Choose the correct answer.", am: "Թեստային հարց 3 «Ծրագրավորում (Scratch/Blockly)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Программирование (Scratch/Blockly). Информация для вопроса 4.", en: "Programming (Scratch/Blockly). Information for Question 4.", am: "Ծրագրավորում (Scratch/Blockly). Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Программирование (Scratch/Blockly) (Пункт 4).", en: "The main definition for the topic Programming (Scratch/Blockly) (Point 4).", am: "Ծրագրավորում (Scratch/Blockly) թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Программирование (Scratch/Blockly)'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Programming (Scratch/Blockly)'. Choose the correct answer.", am: "Թեստային հարց 4 «Ծրագրավորում (Scratch/Blockly)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Программирование (Scratch/Blockly). Информация для вопроса 5.", en: "Programming (Scratch/Blockly). Information for Question 5.", am: "Ծրագրավորում (Scratch/Blockly). Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Программирование (Scratch/Blockly) (Пункт 5).", en: "The main definition for the topic Programming (Scratch/Blockly) (Point 5).", am: "Ծրագրավորում (Scratch/Blockly) թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Программирование (Scratch/Blockly)'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Programming (Scratch/Blockly)'. Choose the correct answer.", am: "Թեստային հարց 5 «Ծրագրավորում (Scratch/Blockly)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c7_q3': [
+        {
+            stage1: {
+                question: { ru: "Графические Объекты. Информация для вопроса 1.", en: "Graphic Objects. Information for Question 1.", am: "Գրաֆիկական Օբյեկտներ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Графические Объекты (Пункт 1).", en: "The main definition for the topic Graphic Objects (Point 1).", am: "Գրաֆիկական Օբյեկտներ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Графические Объекты'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Graphic Objects'. Choose the correct answer.", am: "Թեստային հարց 1 «Գրաֆիկական Օբյեկտներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Графические Объекты. Информация для вопроса 2.", en: "Graphic Objects. Information for Question 2.", am: "Գրաֆիկական Օբյեկտներ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Графические Объекты (Пункт 2).", en: "The main definition for the topic Graphic Objects (Point 2).", am: "Գրաֆիկական Օբյեկտներ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Графические Объекты'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Graphic Objects'. Choose the correct answer.", am: "Թեստային հարց 2 «Գրաֆիկական Օբյեկտներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Графические Объекты. Информация для вопроса 3.", en: "Graphic Objects. Information for Question 3.", am: "Գրաֆիկական Օբյեկտներ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Графические Объекты (Пункт 3).", en: "The main definition for the topic Graphic Objects (Point 3).", am: "Գրաֆիկական Օբյեկտներ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Графические Объекты'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Graphic Objects'. Choose the correct answer.", am: "Թեստային հարց 3 «Գրաֆիկական Օբյեկտներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Графические Объекты. Информация для вопроса 4.", en: "Graphic Objects. Information for Question 4.", am: "Գրաֆիկական Օբյեկտներ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Графические Объекты (Пункт 4).", en: "The main definition for the topic Graphic Objects (Point 4).", am: "Գրաֆիկական Օբյեկտներ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Графические Объекты'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Graphic Objects'. Choose the correct answer.", am: "Թեստային հարց 4 «Գրաֆիկական Օբյեկտներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Графические Объекты. Информация для вопроса 5.", en: "Graphic Objects. Information for Question 5.", am: "Գրաֆիկական Օբյեկտներ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Графические Объекты (Пункт 5).", en: "The main definition for the topic Graphic Objects (Point 5).", am: "Գրաֆիկական Օբյեկտներ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Графические Объекты'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Graphic Objects'. Choose the correct answer.", am: "Թեստային հարց 5 «Գրաֆիկական Օբյեկտներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c7_q4': [
+        {
+            stage1: {
+                question: { ru: "Web-Технологии (HTML/CSS). Информация для вопроса 1.", en: "Web Technologies (HTML/CSS). Information for Question 1.", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS). Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Web-Технологии (HTML/CSS) (Пункт 1).", en: "The main definition for the topic Web Technologies (HTML/CSS) (Point 1).", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS) թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Web-Технологии (HTML/CSS)'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Web Technologies (HTML/CSS)'. Choose the correct answer.", am: "Թեստային հարց 1 «Վեբ-Տեխնոլոգիաներ (HTML/CSS)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Web-Технологии (HTML/CSS). Информация для вопроса 2.", en: "Web Technologies (HTML/CSS). Information for Question 2.", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS). Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Web-Технологии (HTML/CSS) (Пункт 2).", en: "The main definition for the topic Web Technologies (HTML/CSS) (Point 2).", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS) թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Web-Технологии (HTML/CSS)'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Web Technologies (HTML/CSS)'. Choose the correct answer.", am: "Թեստային հարց 2 «Վեբ-Տեխնոլոգիաներ (HTML/CSS)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Web-Технологии (HTML/CSS). Информация для вопроса 3.", en: "Web Technologies (HTML/CSS). Information for Question 3.", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS). Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Web-Технологии (HTML/CSS) (Пункт 3).", en: "The main definition for the topic Web Technologies (HTML/CSS) (Point 3).", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS) թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Web-Технологии (HTML/CSS)'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Web Technologies (HTML/CSS)'. Choose the correct answer.", am: "Թեստային հարց 3 «Վեբ-Տեխնոլոգիաներ (HTML/CSS)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Web-Технологии (HTML/CSS). Информация для вопроса 4.", en: "Web Technologies (HTML/CSS). Information for Question 4.", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS). Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Web-Технологии (HTML/CSS) (Пункт 4).", en: "The main definition for the topic Web Technologies (HTML/CSS) (Point 4).", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS) թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Web-Технологии (HTML/CSS)'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Web Technologies (HTML/CSS)'. Choose the correct answer.", am: "Թեստային հարց 4 «Վեբ-Տեխնոլոգիաներ (HTML/CSS)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Web-Технологии (HTML/CSS). Информация для вопроса 5.", en: "Web Technologies (HTML/CSS). Information for Question 5.", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS). Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Web-Технологии (HTML/CSS) (Пункт 5).", en: "The main definition for the topic Web Technologies (HTML/CSS) (Point 5).", am: "Վեբ-Տեխնոլոգիաներ (HTML/CSS) թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Web-Технологии (HTML/CSS)'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Web Technologies (HTML/CSS)'. Choose the correct answer.", am: "Թեստային հարց 5 «Վեբ-Տեխնոլոգիաներ (HTML/CSS)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c7_q5': [
+        {
+            stage1: {
+                question: { ru: "Робототехника (Введение). Информация для вопроса 1.", en: "Robotics (Intro). Information for Question 1.", am: "Ռոբոտաշինություն (Ներածություն). Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Робототехника (Введение) (Пункт 1).", en: "The main definition for the topic Robotics (Intro) (Point 1).", am: "Ռոբոտաշինություն (Ներածություն) թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Робототехника (Введение)'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Robotics (Intro)'. Choose the correct answer.", am: "Թեստային հարց 1 «Ռոբոտաշինություն (Ներածություն)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Робототехника (Введение). Информация для вопроса 2.", en: "Robotics (Intro). Information for Question 2.", am: "Ռոբոտաշինություն (Ներածություն). Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Робототехника (Введение) (Пункт 2).", en: "The main definition for the topic Robotics (Intro) (Point 2).", am: "Ռոբոտաշինություն (Ներածություն) թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Робототехника (Введение)'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Robotics (Intro)'. Choose the correct answer.", am: "Թեստային հարց 2 «Ռոբոտաշինություն (Ներածություն)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Робототехника (Введение). Информация для вопроса 3.", en: "Robotics (Intro). Information for Question 3.", am: "Ռոբոտաշինություն (Ներածություն). Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Робототехника (Введение) (Пункт 3).", en: "The main definition for the topic Robotics (Intro) (Point 3).", am: "Ռոբոտաշինություն (Ներածություն) թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Робототехника (Введение)'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Robotics (Intro)'. Choose the correct answer.", am: "Թեստային հարց 3 «Ռոբոտաշինություն (Ներածություն)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Робототехника (Введение). Информация для вопроса 4.", en: "Robotics (Intro). Information for Question 4.", am: "Ռոբոտաշինություն (Ներածություն). Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Робототехника (Введение) (Пункт 4).", en: "The main definition for the topic Robotics (Intro) (Point 4).", am: "Ռոբոտաշինություն (Ներածություն) թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Робототехника (Введение)'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Robotics (Intro)'. Choose the correct answer.", am: "Թեստային հարց 4 «Ռոբոտաշինություն (Ներածություն)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Робототехника (Введение). Информация для вопроса 5.", en: "Robotics (Intro). Information for Question 5.", am: "Ռոբոտաշինություն (Ներածություն). Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Робототехника (Введение) (Пункт 5).", en: "The main definition for the topic Robotics (Intro) (Point 5).", am: "Ռոբոտաշինություն (Ներածություն) թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Робототехника (Введение)'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Robotics (Intro)'. Choose the correct answer.", am: "Թեստային հարց 5 «Ռոբոտաշինություն (Ներածություն)» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+
+    // --- КЛАСС 8: 5 курсов x 5 вопросов = 25 вопросов ---
+
+    'c8_q1': [
+        {
+            stage1: {
+                question: { ru: "Основы Языка Python. Информация для вопроса 1.", en: "Python Language Basics. Information for Question 1.", am: "Python Լեզվի Հիմունքներ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Языка Python (Пункт 1).", en: "The main definition for the topic Python Language Basics (Point 1).", am: "Python Լեզվի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Основы Языка Python'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Python Language Basics'. Choose the correct answer.", am: "Թեստային հարց 1 «Python Լեզվի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Языка Python. Информация для вопроса 2.", en: "Python Language Basics. Information for Question 2.", am: "Python Լեզվի Հիմունքներ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Языка Python (Пункт 2).", en: "The main definition for the topic Python Language Basics (Point 2).", am: "Python Լեզվի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Основы Языка Python'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Python Language Basics'. Choose the correct answer.", am: "Թեստային հարց 2 «Python Լեզվի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Языка Python. Информация для вопроса 3.", en: "Python Language Basics. Information for Question 3.", am: "Python Լեզվի Հիմունքներ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Языка Python (Пункт 3).", en: "The main definition for the topic Python Language Basics (Point 3).", am: "Python Լեզվի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Основы Языка Python'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Python Language Basics'. Choose the correct answer.", am: "Թեստային հարց 3 «Python Լեզվի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Языка Python. Информация для вопроса 4.", en: "Python Language Basics. Information for Question 4.", am: "Python Լեզվի Հիմունքներ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Языка Python (Пункт 4).", en: "The main definition for the topic Python Language Basics (Point 4).", am: "Python Լեզվի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Основы Языка Python'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Python Language Basics'. Choose the correct answer.", am: "Թեստային հարց 4 «Python Լեզվի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Основы Языка Python. Информация для вопроса 5.", en: "Python Language Basics. Information for Question 5.", am: "Python Լեզվի Հիմունքներ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Основы Языка Python (Пункт 5).", en: "The main definition for the topic Python Language Basics (Point 5).", am: "Python Լեզվի Հիմունքներ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Основы Языка Python'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Python Language Basics'. Choose the correct answer.", am: "Թեստային հարց 5 «Python Լեզվի Հիմունքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c8_q2': [
+        {
+            stage1: {
+                question: { ru: "Структуры Данных. Информация для вопроса 1.", en: "Data Structures. Information for Question 1.", am: "Տվյալների Կառուցվածքներ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Структуры Данных (Пункт 1).", en: "The main definition for the topic Data Structures (Point 1).", am: "Տվյալների Կառուցվածքներ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Структуры Данных'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Data Structures'. Choose the correct answer.", am: "Թեստային հարց 1 «Տվյալների Կառուցվածքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Структуры Данных. Информация для вопроса 2.", en: "Data Structures. Information for Question 2.", am: "Տվյալների Կառուցվածքներ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Структуры Данных (Пункт 2).", en: "The main definition for the topic Data Structures (Point 2).", am: "Տվյալների Կառուցվածքներ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Структуры Данных'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Data Structures'. Choose the correct answer.", am: "Թեստային հարց 2 «Տվյալների Կառուցվածքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Структуры Данных. Информация для вопроса 3.", en: "Data Structures. Information for Question 3.", am: "Տվյալների Կառուցվածքներ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Структуры Данных (Пункт 3).", en: "The main definition for the topic Data Structures (Point 3).", am: "Տվյալների Կառուցվածքներ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Структуры Данных'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Data Structures'. Choose the correct answer.", am: "Թեստային հարց 3 «Տվյալների Կառուցվածքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Структуры Данных. Информация для вопроса 4.", en: "Data Structures. Information for Question 4.", am: "Տվյալների Կառուցվածքներ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Структуры Данных (Пункт 4).", en: "The main definition for the topic Data Structures (Point 4).", am: "Տվյալների Կառուցվածքներ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Структуры Данных'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Data Structures'. Choose the correct answer.", am: "Թեստային հարց 4 «Տվյալների Կառուցվածքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Структуры Данных. Информация для вопроса 5.", en: "Data Structures. Information for Question 5.", am: "Տվյալների Կառուցվածքներ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Структуры Данных (Пункт 5).", en: "The main definition for the topic Data Structures (Point 5).", am: "Տվյալների Կառուցվածքներ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Структуры Данных'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Data Structures'. Choose the correct answer.", am: "Թեստային հարց 5 «Տվյալների Կառուցվածքներ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c8_q3': [
+        {
+            stage1: {
+                question: { ru: "Криптография. Информация для вопроса 1.", en: "Cryptography. Information for Question 1.", am: "Գաղտնագրություն. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Криптография (Пункт 1).", en: "The main definition for the topic Cryptography (Point 1).", am: "Գաղտնագրություն թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Криптография'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Cryptography'. Choose the correct answer.", am: "Թեստային հարց 1 «Գաղտնագրություն» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Криптография. Информация для вопроса 2.", en: "Cryptography. Information for Question 2.", am: "Գաղտնագրություն. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Криптография (Пункт 2).", en: "The main definition for the topic Cryptography (Point 2).", am: "Գաղտնագրություն թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Криптография'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Cryptography'. Choose the correct answer.", am: "Թեստային հարց 2 «Գաղտնագրություն» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Криптография. Информация для вопроса 3.", en: "Cryptography. Information for Question 3.", am: "Գաղտնագրություն. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Криптография (Пункт 3).", en: "The main definition for the topic Cryptography (Point 3).", am: "Գաղտնագրություն թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Криптография'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Cryptography'. Choose the correct answer.", am: "Թեստային հարց 3 «Գաղտնագրություն» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Криптография. Информация для вопроса 4.", en: "Cryptography. Information for Question 4.", am: "Գաղտնագրություն. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Криптография (Пункт 4).", en: "The main definition for the topic Cryptography (Point 4).", am: "Գաղտնագրություն թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Криптография'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Cryptography'. Choose the correct answer.", am: "Թեստային հարց 4 «Գաղտնագրություն» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Криптография. Информация для вопроса 5.", en: "Cryptography. Information for Question 5.", am: "Գաղտնագրություն. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Криптография (Пункт 5).", en: "The main definition for the topic Cryptography (Point 5).", am: "Գաղտնագրություն թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Криптография'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Cryptography'. Choose the correct answer.", am: "Թեստային հարց 5 «Գաղտնագրություն» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c8_q4': [
+        {
+            stage1: {
+                question: { ru: "Искусственный Интеллект. Информация для вопроса 1.", en: "Artificial Intelligence. Information for Question 1.", am: "Արհեստական Ինտելեկտ. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Искусственный Интеллект (Пункт 1).", en: "The main definition for the topic Artificial Intelligence (Point 1).", am: "Արհեստական Ինտելեկտ թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Искусственный Интеллект'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Artificial Intelligence'. Choose the correct answer.", am: "Թեստային հարց 1 «Արհեստական Ինտելեկտ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Искусственный Интеллект. Информация для вопроса 2.", en: "Artificial Intelligence. Information for Question 2.", am: "Արհեստական Ինտելեկտ. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Искусственный Интеллект (Пункт 2).", en: "The main definition for the topic Artificial Intelligence (Point 2).", am: "Արհեստական Ինտելեկտ թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Искусственный Интеллект'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Artificial Intelligence'. Choose the correct answer.", am: "Թեստային հարց 2 «Արհեստական Ինտելեկտ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Искусственный Интеллект. Информация для вопроса 3.", en: "Artificial Intelligence. Information for Question 3.", am: "Արհեստական Ինտելեկտ. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Искусственный Интеллект (Пункт 3).", en: "The main definition for the topic Artificial Intelligence (Point 3).", am: "Արհեստական Ինտելեկտ թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Искусственный Интеллект'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Artificial Intelligence'. Choose the correct answer.", am: "Թեստային հարց 3 «Արհեստական Ինտելեկտ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Искусственный Интеллект. Информация для вопроса 4.", en: "Artificial Intelligence. Information for Question 4.", am: "Արհեստական Ինտելեկտ. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Искусственный Интеллект (Пункт 4).", en: "The main definition for the topic Artificial Intelligence (Point 4).", am: "Արհեստական Ինտելեկտ թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Искусственный Интеллект'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Artificial Intelligence'. Choose the correct answer.", am: "Թեստային հարց 4 «Արհեստական Ինտելեկտ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Искусственный Интеллект. Информация для вопроса 5.", en: "Artificial Intelligence. Information for Question 5.", am: "Արհեստական Ինտելեկտ. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Искусственный Интеллект (Пункт 5).", en: "The main definition for the topic Artificial Intelligence (Point 5).", am: "Արհեստական Ինտելեկտ թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Искусственный Интеллект'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Artificial Intelligence'. Choose the correct answer.", am: "Թեստային հարց 5 «Արհեստական Ինտելեկտ» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+
+    'c8_q5': [
+        {
+            stage1: {
+                question: { ru: "Создание Мобильных Приложений. Информация для вопроса 1.", en: "Mobile App Development. Information for Question 1.", am: "Բջջային Հավելվածների Ստեղծում. Տեղեկություն հարց 1-ի համար:" },
+                answer: { ru: "Основное определение по теме Создание Мобильных Приложений (Пункт 1).", en: "The main definition for the topic Mobile App Development (Point 1).", am: "Բջջային Հավելվածների Ստեղծում թեմայի հիմնական սահմանումը (Կետ 1):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 1 по теме 'Создание Мобильных Приложений'. Выберите верный ответ.", en: "Test Question 1 on the topic 'Mobile App Development'. Choose the correct answer.", am: "Թեստային հարց 1 «Բջջային Հավելվածների Ստեղծում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 1", en: "Correct Answer 1", am: "Ճիշտ Պատասխան 1" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Создание Мобильных Приложений. Информация для вопроса 2.", en: "Mobile App Development. Information for Question 2.", am: "Բջջային Հավելվածների Ստեղծում. Տեղեկություն հարց 2-ի համար:" },
+                answer: { ru: "Основное определение по теме Создание Мобильных Приложений (Пункт 2).", en: "The main definition for the topic Mobile App Development (Point 2).", am: "Բջջային Հավելվածների Ստեղծում թեմայի հիմնական սահմանումը (Կետ 2):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 2 по теме 'Создание Мобильных Приложений'. Выберите верный ответ.", en: "Test Question 2 on the topic 'Mobile App Development'. Choose the correct answer.", am: "Թեստային հարց 2 «Բջջային Հավելվածների Ստեղծում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 2", en: "Correct Answer 2", am: "Ճիշտ Պատասխան 2" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Создание Мобильных Приложений. Информация для вопроса 3.", en: "Mobile App Development. Information for Question 3.", am: "Բջջային Հավելվածների Ստեղծում. Տեղեկություն հարց 3-ի համար:" },
+                answer: { ru: "Основное определение по теме Создание Мобильных Приложений (Пункт 3).", en: "The main definition for the topic Mobile App Development (Point 3).", am: "Բջջային Հավելվածների Ստեղծում թեմայի հիմնական սահմանումը (Կետ 3):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 3 по теме 'Создание Мобильных Приложений'. Выберите верный ответ.", en: "Test Question 3 on the topic 'Mobile App Development'. Choose the correct answer.", am: "Թեստային հարց 3 «Բջջային Հավելվածների Ստեղծում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Верный Ответ 3", en: "Correct Answer 3", am: "Ճիշտ Պատասխան 3" }, correct: true },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Создание Мобильных Приложений. Информация для вопроса 4.", en: "Mobile App Development. Information for Question 4.", am: "Բջջային Հավելվածների Ստեղծում. Տեղեկություն հարց 4-ի համար:" },
+                answer: { ru: "Основное определение по теме Создание Мобильных Приложений (Пункт 4).", en: "The main definition for the topic Mobile App Development (Point 4).", am: "Բջջային Հավելվածների Ստեղծում թեմայի հիմնական սահմանումը (Կետ 4):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 4 по теме 'Создание Мобильных Приложений'. Выберите верный ответ.", en: "Test Question 4 on the topic 'Mobile App Development'. Choose the correct answer.", am: "Թեստային հարց 4 «Բջջային Հավելվածների Ստեղծում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Верный Ответ 4", en: "Correct Answer 4", am: "Ճիշտ Պատասխան 4" }, correct: true },
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+        {
+            stage1: {
+                question: { ru: "Создание Мобильных Приложений. Информация для вопроса 5.", en: "Mobile App Development. Information for Question 5.", am: "Բջջային Հավելվածների Ստեղծում. Տեղեկություն հարց 5-ի համար:" },
+                answer: { ru: "Основное определение по теме Создание Мобильных Приложений (Пункт 5).", en: "The main definition for the topic Mobile App Development (Point 5).", am: "Բջջային Հավելվածների Ստեղծում թեմայի հիմնական սահմանումը (Կետ 5):" }
+            },
+            stage2: {
+                question: { ru: "Тестовый вопрос 5 по теме 'Создание Мобильных Приложений'. Выберите верный ответ.", en: "Test Question 5 on the topic 'Mobile App Development'. Choose the correct answer.", am: "Թեստային հարց 5 «Բջջային Հավելվածների Ստեղծում» թեմայով: Ընտրեք ճիշտ պատասխանը:" },
+                options: [
+                    { text: { ru: "Неверный Вариант А", en: "Wrong Option A", am: "Սխալ Տարբերակ Ա" }, correct: false },
+                    { text: { ru: "Верный Ответ 5", en: "Correct Answer 5", am: "Ճիշտ Պատասխան 5" }, correct: true },
+                    { text: { ru: "Неверный Вариант Б", en: "Wrong Option B", am: "Սխալ Տարբերակ Բ" }, correct: false },
+                    { text: { ru: "Неверный Вариант В", en: "Wrong Option C", am: "Սխալ Տարբերակ Գ" }, correct: false }
+                ]
+            }
+        },
+    ],
+    };
+    // --- КОНЕЦ СЕКЦИИ QUIZDB ---
+
+
+    // --- 3. Поиск Элементов (DOM Cache) ---
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const mainApp = document.getElementById('main-app');
+    const registerButton = document.getElementById('register-button');
+    const usernameInput = document.getElementById('username-input');
+    const classSelect = document.getElementById('class-select');
+    const settingsClassSelect = document.getElementById('settings-class-select');
+    const langSelect = document.getElementById('lang-select');
+    const homeUsername = document.getElementById('home-username');
+    const homeClass = document.getElementById('home-class');
+    const allNavButtons = document.querySelectorAll('.nav-btn');
+    const allSections = document.querySelectorAll('#main-content section');
+    const courseListContainer = document.getElementById('course-list');
+    const saveSettingsBtn = document.getElementById('save-settings-btn');
+    const resetAppBtn = document.getElementById('reset-app-btn');
+    const goToCoursesBtn = document.getElementById('go-to-courses-btn');
+
+    // Элементы для Экрана Теста (Quiz)
+    const quizScreen = document.getElementById('quiz-screen');
+    const quizTitle = document.getElementById('quiz-title');
+    const stage1 = document.getElementById('stage-1');
+    const stage1Question = document.getElementById('stage1-question');
+    const stage1Answer = document.getElementById('stage1-answer');
+    const stage1ContinueBtn = document.getElementById('stage1-continue');
+    
+    const stage2 = document.getElementById('stage-2');
+    const stage2Question = document.getElementById('stage2-question');
+    const optionsContainer = document.getElementById('options-container');
+
+    const quizComplete = document.getElementById('quiz-complete');
+    const backToCoursesBtn = document.getElementById('back-to-courses-btn');
+
+    // Элементы для Окна Обратной Связи (Feedback)
+    const feedbackOverlay = document.getElementById('feedback-overlay');
+    const feedbackMessage = document.getElementById('feedback-message');
+    const feedbackDetails = document.getElementById('feedback-details');
+    const feedbackButton = document.getElementById('feedback-button');
+
+    // --- 4. Функции ---
+
+    function saveState() {
+        localStorage.setItem('iziLearningState', JSON.stringify(state));
+    }
+
+    function loadState() {
+        const savedState = localStorage.getItem('iziLearningState');
+        if (savedState) {
+            const loadedState = JSON.parse(savedState);
+            state = { ...state, ...loadedState }; 
+            
+            // Проверка на диапазон классов (5-8)
+            if (state.class < 5 || state.class > 8) {
+                 state.class = 5;
+            }
+            
+            return true;
+        }
+        return false;
+    }
+
+    function applyLanguage(lang) {
+        state.currentLang = lang;
+        langSelect.value = lang; 
+        
+        if (document.getElementById('lang-select').value !== lang) {
+            document.getElementById('lang-select').value = lang;
+        }
+        
+        document.title = i18n[lang].app_title;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (i18n[lang] && i18n[lang][key]) {
+                el.textContent = i18n[lang][key];
+            }
+        });
+
+        updateDynamicContent();
+    }
+
+    function updateDynamicContent() {
+        const lang = state.currentLang;
+        
+        // Обновляем текст на Главном экране
+        homeUsername.textContent = state.username;
+        const homeInfo1 = i18n[lang].home_info_1;
+        const homeInfo2 = i18n[lang].home_info_2;
+        const homeInfo1El = document.querySelector('[data-i18n="home_info_1"]');
+        const homeInfo2El = document.querySelector('[data-i18n="home_info_2"]');
+        
+        if (homeInfo1El) homeInfo1El.childNodes[0].nodeValue = homeInfo1 + ' ';
+        if (homeClass) homeClass.textContent = state.class; 
+        if (homeInfo2El) homeInfo2El.textContent = ' ' + homeInfo2;
+        
+        // Настройки
+        settingsClassSelect.value = state.class;
+
+        // Курсы
+        if (document.getElementById('courses-screen').classList.contains('active')) {
+             renderCourses();
+        }
+    }
+
+    function populateClassSelectors() {
+        const lang = state.currentLang;
+        classSelect.innerHTML = '';
+        settingsClassSelect.innerHTML = '';
+
+        // Классы с 5 по 8
+        for (let i = 5; i <= 8; i++) {
+            const optionText = `${i} ${i18n[lang].class_name || 'Класс'}`;
+            classSelect.innerHTML += `<option value="${i}">${optionText}</option>`;
+            settingsClassSelect.innerHTML += `<option value="${i}">${optionText}</option>`;
+        }
+    }
+
+    function handleRegistration() {
+        const username = usernameInput.value.trim();
+        if (username.length < 2) {
+            alert(i18n[state.currentLang].username_label + '...'); // Простой alert
+            return;
+        }
+
+        state.username = username;
+        state.class = parseInt(classSelect.value);
+        state.isRegistered = true;
+        
+        // Разблокировка первого курса (c5_q1)
+        const classCourses = coursesDB[state.class] || [];
+        if (classCourses.length > 0) {
+            const firstCourseId = classCourses[0].id;
+            // Проверяем, что курс существует в базе вопросов, чтобы избежать ошибки
+            if (quizDB[firstCourseId] && quizDB[firstCourseId].length > 0) {
+                 if (!state.courseProgress[firstCourseId]) {
+                     state.courseProgress[firstCourseId] = 'unlocked';
+                 }
+            } else {
+                 console.warn(`Курс ${firstCourseId} не имеет вопросов в quizDB и не будет разблокирован.`);
+            }
+        }
+       
+        saveState();
+
+        welcomeScreen.classList.add('hiding');
+        setTimeout(() => {
+            welcomeScreen.classList.add('hidden'); 
+            mainApp.classList.remove('hidden');
+            updateDynamicContent();
+            navigate('home-screen');
+        }, 300);
+    }
+
+    function navigate(targetId) {
+        allSections.forEach(section => {
+            section.classList.add('hidden');
+        });
+
+        const targetSection = document.getElementById(targetId);
+        if(targetSection) {
+            targetSection.classList.remove('hidden');
+        } else {
+            document.getElementById('home-screen').classList.remove('hidden'); 
+        }
+
+        allNavButtons.forEach(btn => {
+            if (btn.getAttribute('data-target') === targetId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        if (targetId === 'courses-screen') {
+            renderCourses();
+        }
+    }
+
+    function renderCourses() {
+        const lang = state.currentLang;
+        const currentClassCourses = coursesDB[state.class] || [];
+        courseListContainer.innerHTML = '';
+
+        if (currentClassCourses.length === 0) {
+            courseListContainer.innerHTML = `<p>Курсы для ${state.class} класса скоро появятся!</p>`;
+            return;
+        }
+        
+        let isPrevCompleted = true; 
+
+        currentClassCourses.forEach((course) => {
+            const courseId = course.id;
+            const status = state.courseProgress[courseId];
+            
+            const card = document.createElement('div');
+            card.className = 'course-card';
+
+            let statusText = '';
+            let statusClass = '';
+            let isLocked = false;
+            
+            // Определяем, есть ли вопросы для этого курса
+            const hasQuiz = quizDB[courseId] && quizDB[courseId].length > 0;
+
+            if (status === 'completed') {
+                statusText = i18n[lang].status_completed;
+                statusClass = 'completed';
+                isPrevCompleted = true;
+            } else if (isPrevCompleted || status === 'unlocked') {
+                // Разблокировка текущего курса, если предыдущий пройден
+                statusText = i18n[lang].status_unlocked;
+                statusClass = 'unlocked';
+                isPrevCompleted = false;
+                if (status !== 'unlocked') {
+                    state.courseProgress[courseId] = 'unlocked';
+                }
+            } else {
+                statusText = i18n[lang].status_locked;
+                statusClass = 'locked';
+                isLocked = true;
+            }
+
+            card.classList.add(statusClass);
+            
+            card.innerHTML = `
+                <div>
+                    <h3>
+                        <span class="difficulty-indicator">${course.difficulty}</span>
+                        ${course.title[lang]}
+                    </h3>
+                </div>
+                <div>
+                    <p class="status">${statusText}</p>
+                    ${statusClass === 'unlocked' && hasQuiz ? `<button class="btn btn-primary btn-block" data-i18n="status_unlocked">${i18n[lang].status_unlocked}</button>` : (statusClass === 'unlocked' && !hasQuiz ? `<p class="status-warning">Нет вопросов</p>` : '')}
+                </div>
+            `;
+            
+            const courseTitle = course.title[lang];
+            if (isLocked || (statusClass === 'unlocked' && !hasQuiz)) {
+                if (isLocked) {
+                     card.addEventListener('click', () => {
+                        alert(i18n[lang].lock_message);
+                    });
+                } else {
+                    // Разрешаем кликнуть, чтобы просто показать что нет вопросов
+                    card.addEventListener('click', () => {
+                        alert(`Вопросы для курса "${courseTitle}" еще не добавлены! (ID: ${courseId})`);
+                    });
+                }
+            } else if (statusClass === 'unlocked' && hasQuiz) {
+                card.addEventListener('click', () => {
+                    startQuiz(courseId, courseTitle);
+                });
+            }
+
+            courseListContainer.appendChild(card);
+        });
+        
+        saveState();
+    }
+
+    function saveSettings() {
+        const newClass = parseInt(settingsClassSelect.value);
+        
+        const classChanged = state.class !== newClass;
+        state.class = newClass;
+        
+        if (classChanged) {
+            const classCourses = coursesDB[state.class] || [];
+            if (classCourses.length > 0) {
+                const firstCourseId = classCourses[0].id;
+                // Разблокируем только если есть вопросы
+                 if (quizDB[firstCourseId] && quizDB[firstCourseId].length > 0) {
+                     if (!state.courseProgress[firstCourseId]) {
+                         state.courseProgress[firstCourseId] = 'unlocked';
+                     }
+                 }
+            }
+        }
+        
+        saveState();
+        updateDynamicContent();
+        alert('Настройки сохранены!');
+        navigate('home-screen');
+    }
+
+    function resetApp() {
+        if (confirm('Вы уверены, что хотите выйти? Весь прогресс будет удален.')) {
+            localStorage.removeItem('iziLearningState');
+            window.location.reload();
+        }
+    }
+
+
+    // --- Функции Логики Теста --- 
+    let currentCourseId = null;
+    let currentQuestionIndex = 0;
+    let currentQuestions = [];
+    let feedbackAction = null; 
+
+    function startQuiz(courseId, courseTitle) {
+        currentCourseId = courseId;
+        currentQuestionIndex = 0;
+        currentQuestions = quizDB[courseId] || [];
+
+        if (currentQuestions.length === 0) {
+            // Эта проверка должна быть излишней, если renderCourses работает правильно, 
+            // но оставим на всякий случай.
+            alert(`Извините, вопросы для курса "${courseTitle}" еще не добавлены. (ID: ${courseId})`);
+            return;
+        }
+
+        quizTitle.textContent = courseTitle;
+        navigate('quiz-screen');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentQuestionIndex >= currentQuestions.length) {
+            completeCourse();
+            return;
+        }
+
+        const lang = state.currentLang;
+        const qData = currentQuestions[currentQuestionIndex];
+
+        stage1.classList.remove('hidden');
+        stage2.classList.add('hidden');
+        quizComplete.classList.add('hidden');
+
+        stage1Question.textContent = qData.stage1.question[lang];
+        stage1Answer.textContent = qData.stage1.answer[lang];
+        stage1ContinueBtn.textContent = i18n[lang].stage2_continue || "К тесту!";
+    }
+
+    function showStage2() {
+        stage1.classList.add('hidden');
+        stage2.classList.remove('hidden');
+
+        const lang = state.currentLang;
+        const qData = currentQuestions[currentQuestionIndex];
+
+        stage2Question.textContent = qData.stage2.question[lang];
+        optionsContainer.innerHTML = '';
+
+        // Перемешиваем опции для каждого вопроса
+        const shuffledOptions = [...qData.stage2.options].sort(() => Math.random() - 0.5);
+
+        shuffledOptions.forEach(option => {
+            const btn = document.createElement('button');
+            btn.className = 'option-button';
+            btn.textContent = option.text[lang];
+            btn.onclick = () => checkAnswer(option);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedOption) {
+        const lang = state.currentLang;
+        feedbackOverlay.classList.remove('hidden', 'success-bg', 'fail-bg', 'show-box');
+        feedbackButton.className = 'btn';
+
+        if (selectedOption.correct) {
+            feedbackAction = 'next';
+            feedbackOverlay.classList.add('success-bg');
+            feedbackMessage.textContent = i18n[lang].feedback_success_msg || "Отлично!";
+            feedbackDetails.textContent = i18n[lang].excellent_phrase || "Продолжай в том же духе!";
+            feedbackButton.textContent = i18n[lang].feedback_next || "Следующий";
+            feedbackButton.classList.add('btn-primary');
+            
+        } else {
+            feedbackAction = 'retry';
+            feedbackOverlay.classList.add('fail-bg');
+            feedbackMessage.textContent = i18n[lang].feedback_fail_msg || "Ошибка.";
+            
+            const correctText = currentQuestions[currentQuestionIndex].stage2.options.find(o => o.correct).text[lang];
+            feedbackDetails.textContent = `${i18n[lang].feedback_fail_detail || "Правильный ответ:"} ${correctText}`;
+            
+            feedbackButton.textContent = i18n[lang].feedback_again || "Снова";
+            feedbackButton.classList.add('btn-danger');
+        }
+
+        setTimeout(() => {
+            feedbackOverlay.classList.add('show-box');
+            feedbackOverlay.querySelector('.feedback-box').className = `feedback-box ${feedbackAction === 'next' ? 'success' : 'fail'}`;
+        }, 700);
+    }
+
+    function handleFeedbackClick() {
+        feedbackOverlay.classList.add('hidden');
+        feedbackOverlay.classList.remove('success-bg', 'fail-bg', 'show-box');
+
+        if (feedbackAction === 'next') {
+            currentQuestionIndex++;
+            loadQuestion();
+        } else {
+            showStage2();
+        }
+    }
+
+    function completeCourse() {
+        stage1.classList.add('hidden');
+        stage2.classList.add('hidden');
+        quizComplete.classList.remove('hidden');
+
+        state.courseProgress[currentCourseId] = 'completed';
+
+        const classCourses = coursesDB[state.class] || [];
+        const currentIndex = classCourses.findIndex(c => c.id === currentCourseId);
+        
+        if (currentIndex !== -1 && currentIndex + 1 < classCourses.length) {
+            const nextCourseId = classCourses[currentIndex + 1].id;
+             // Разблокируем только если есть вопросы
+             if (quizDB[nextCourseId] && quizDB[nextCourseId].length > 0) {
+                 if (state.courseProgress[nextCourseId] !== 'completed') {
+                     state.courseProgress[nextCourseId] = 'unlocked';
+                 }
+             }
+        }
+        
+        saveState();
+    }
+
+
+    // --- 5. Инициализация Приложения ---
+    
+    function init() {
+        // Убедимся, что селектор языка выбран правильно (до applyLanguage)
+        document.getElementById('lang-select').value = state.currentLang;
+        
+        // 1. Заполняем селекторы (с 5 по 8)
+        populateClassSelectors();
+
+        // 2. Загружаем состояние
+        const userWasRegistered = loadState();
+        
+        // 3. Устанавливаем язык
+        applyLanguage(state.currentLang);
+
+        if (userWasRegistered) {
+            mainApp.classList.remove('hidden');
+            welcomeScreen.classList.add('hidden');
+            updateDynamicContent();
+            navigate('home-screen');
+        } else {
+            mainApp.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden'); 
+            welcomeScreen.classList.remove('hiding');
+        }
+
+        // --- 6. Навешиваем Обработчики Событий ---
+        
+        registerButton.addEventListener('click', handleRegistration);
+        
+        goToCoursesBtn.addEventListener('click', () => navigate('courses-screen'));
+
+        langSelect.addEventListener('change', (e) => {
+            applyLanguage(e.target.value);
+            populateClassSelectors();
+            updateDynamicContent();
+            saveState();
+        });
+
+        allNavButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                navigate(targetId);
+            });
+        });
+        
+        saveSettingsBtn.addEventListener('click', saveSettings);
+        resetAppBtn.addEventListener('click', resetApp);
+        
+        stage1ContinueBtn.addEventListener('click', showStage2);
+        feedbackButton.addEventListener('click', handleFeedbackClick);
+        backToCoursesBtn.addEventListener('click', () => navigate('courses-screen'));
+    }
+
+    // --- Запускаем приложение ---
+    init();
+
+});</script>
+</body>
+</html>
